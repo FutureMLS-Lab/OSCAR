@@ -1354,8 +1354,10 @@ class TritonAttnBackend(AttentionBackend):
             )
             return
         rpi_cpu = forward_batch.req_pool_indices_cpu
+        if rpi_cpu is None:
+            raise RuntimeError("SGLANG_OSCAR_FOSCAR needs req_pool_indices_cpu on the decode batch")
         n_pad = int(forward_batch.num_padding)
-        real = [] if rpi_cpu is None else rpi_cpu.tolist()[: bs - n_pad]
+        real = rpi_cpu.tolist()[: bs - n_pad]
         lens = self.token_to_kv_pool.quant_lens(real) + [0] * (bs - len(real))
         self.foscar_decode.update_graph_bucket(
             bs, self.cuda_graph_mixed_quant_kv_indptr, self.cuda_graph_mixed_quant_kv_indices, lens

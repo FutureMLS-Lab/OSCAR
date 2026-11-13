@@ -995,9 +995,12 @@ class ForwardBatch(ForwardBatchDeepSeekMHAMixin):
             seq_lens_sum=batch.seq_lens_sum,
             # Inputs aliased by reference from ScheduleBatch
             seq_lens_cpu=seq_lens_cpu,
+            # Non-speculative decode carries it too: FOSCAR plans each step from host-side INT2
+            # lengths keyed by request slot.
             req_pool_indices_cpu=(
                 getattr(batch, "req_pool_indices_cpu", None)
                 if batch.forward_mode.is_extend_without_speculative()
+                or (batch.forward_mode.is_decode() and batch.spec_info is None)
                 else None
             ),
             orig_seq_lens=batch.orig_seq_lens,
