@@ -328,6 +328,16 @@ if [ -n "${LLOYD_MAX:-}" ]; then
 else
     echo "[eval-oscar] SGLANG_LLOYD_MAX left UNSET -- the pool's own default applies"
 fi
+# FOSCAR=1 (a recipe default): decode the INT2 tier with FOSCAR when the foscar package supports these
+# GPUs, else keep the Triton INT2 decode so an image without foscar still serves.
+if [[ "${KV_MODE:-int2}" == "int2" && "${FOSCAR:-0}" == "1" ]]; then
+    if CUDA_VISIBLE_DEVICES="${GPUS}" python -c "import sys; from sglang.srt.mem_cache.foscar_int2_tier import foscar_supported; sys.exit(0 if foscar_supported() else 1)" 2>/dev/null; then
+        OPT_ENV+=("SGLANG_OSCAR_FOSCAR=1")
+        echo "[eval-oscar] INT2 decode: FOSCAR"
+    else
+        echo "[eval-oscar] INT2 decode: Triton (FOSCAR=1, but foscar is not installed or these GPUs are not SM90/SM100)"
+    fi
+fi
 SGLANG_ENABLE_MIXED_KV_WINDOWS="$([[ "${KV_MODE:-int2}" == "bf16" ]] && echo 0 || echo 1)" \
 SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1 \
 SGLANG_OSCAR_ABSORB_V_ROTATION="${ABSORB_V:-0}" \

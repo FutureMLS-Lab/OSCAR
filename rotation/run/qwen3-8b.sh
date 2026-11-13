@@ -23,6 +23,9 @@ export SGLANG_MIXED_KV_RECENT_TOKENS="${SGLANG_MIXED_KV_RECENT_TOKENS:-512}"
 # BF16 8.991; GPQA@64K agrees in direction on four paired seeds (+0.5 to
 # +5.6 pp, none significant alone).
 export LLOYD_MAX="${LLOYD_MAX:-0}"
+# FOSCAR decodes the INT2 tier when installed (FOSCAR=0 keeps the Triton decode); PG-19 KL matches
+# Triton at 8K-128K on B200.
+export FOSCAR="${FOSCAR:-1}"
 export DISABLE_RADIX="${DISABLE_RADIX:-0}"   # prefix cache ON by default
 export ATTN_BACKEND="${ATTN_BACKEND:-triton}" PREFILL_BACKEND="${PREFILL_BACKEND:-triton}"
 # Qwen3 (not 3.5, not the 2507 -Thinking) is trained to 40960 positions. A 64K
